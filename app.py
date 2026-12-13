@@ -240,6 +240,21 @@ with tab_temp:
     )
     st.plotly_chart(fig_env, use_container_width=True)
 
+    st.subheader("Data Cleaning Log (Curiosity REMS Telemetry)")
+    raw_n = cleaning_log.get("raw_rows", 4745)
+    outliers_n = cleaning_log.get("flagged_outliers", 42)
+    clean_n = cleaning_log.get("clean_rows", len(df))
+    log_df = pd.DataFrame(
+        [
+            {"Step": "1. Raw NASA REMS JSON Feed", "Count": f"{raw_n:,} sols", "Action / Rationale": "Loaded all available sols from Curiosity REMS feed"},
+            {"Step": "2. Empty Sensor Channels", "Count": "3 columns dropped", "Action / Rationale": "Dropped abs_humidity, wind_speed, wind_direction (100% '--' values)"},
+            {"Step": "3. Rolling Median Outlier Filter", "Count": f"{outliers_n} sols flagged", "Action / Rationale": "Flagged abs(min_temp - rolling_median(15, center=True)) > 15 C sensor glitches"},
+            {"Step": "4. Missing Core Telemetry", "Count": f"{raw_n - outliers_n - clean_n} sols dropped", "Action / Rationale": "Dropped sols missing pressure, air temperature, or ground temperature"},
+            {"Step": "5. Clean Modeled Dataset", "Count": f"{clean_n:,} sols", "Action / Rationale": "Retained for chronological regression modeling and pressure forecasting"},
+        ]
+    )
+    st.dataframe(log_df, use_container_width=True, hide_index=True)
+
 with tab_predict:
     st.subheader("Predict Gale Crater Atmospheric Pressure (Pa)")
     with st.container(border=True):
