@@ -72,7 +72,7 @@ def build_fallback_model(df: pd.DataFrame) -> dict:
     preds = pipeline.predict(X_test)
     return {
         "pipeline": pipeline,
-        "model_name": "Lasso (L1)",
+        "model_name": "Linear Regression + Lasso (L1 Regularization)",
         "num_cols": num_cols,
         "cat_cols": cat_cols,
         "features": num_cols + cat_cols,
@@ -121,7 +121,7 @@ with st.sidebar:
     sol_range = st.slider("Sol Range", min_value=sol_min, max_value=sol_max, value=(sol_min, sol_max))
     st.divider()
     st.subheader("Selected Generalized Model")
-    st.write(f"Model: {bundle.get('model_name', 'Lasso (L1)')}")
+    st.write(f"Model: {bundle.get('model_name', 'Linear Regression + Lasso (L1 Regularization)')}")
     if "test_r2" in metrics:
         st.write(f"Test R2 Score: {metrics['test_r2']:.4f}")
     if "test_mae" in metrics:
