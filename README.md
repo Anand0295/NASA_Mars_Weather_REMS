@@ -6,7 +6,7 @@ This project analyzes 4,745 Martian sols of meteorological telemetry collected b
 
 **Cleaning Log:** Starting from 4,745 sols, all `"--"` sentinel strings were coerced to `NaN`. Three columns (`abs_humidity`, `wind_speed`, and `wind_direction`) were 100% missing (`4,745 / 4,745` `"--"` entries) and dropped. Core telemetry had minor sensor dropouts (`min_temp`: 28 missing, `max_temp`: 28 missing, `pressure`: 27 missing, `min_gts_temp`/`max_gts_temp`: 29 missing). To catch isolated sensor glitches (such as sudden `-100°C` drops surrounded by `-70°C` neighbors) without deleting points by eye, we applied a centered 15-sol rolling median filter (`abs(min_temp - rolling_median) > 15°C`), removing flagged anomalies before modeling.
 
-The pressure record reveals Mars's global seasonal cycle: atmospheric pressure rises and falls by roughly 200 Pa every Martian year as carbon dioxide freezes onto and sublimates off the polar ice caps, superimposed on a gradual baseline pressure decrease as Curiosity climbs Mount Sharp inside Gale Crater. Using `StandardScaler`, `OneHotEncoder`, seasonal orbital harmonics (`ls_sin`, `ls_cos`, `ls_sin2`, `ls_cos2`), and chronological time-series splitting (`shuffle=False`), we benchmark regularized Ridge/Lasso regression against tree ensembles, KNN, SVR, XGBoost, and a PyTorch LSTM, exporting only the best generalized model to `mars_weather_model.pkl` alongside `cleaned_mars_weather.csv`.
+The pressure record reveals Mars's global seasonal cycle: atmospheric pressure rises and falls by roughly 200 Pa every Martian year as carbon dioxide freezes onto and sublimates off the polar ice caps, superimposed on a gradual baseline pressure decrease as Curiosity climbs Mount Sharp inside Gale Crater. Using `StandardScaler`, `OneHotEncoder`, seasonal orbital harmonics (`ls_sin`, `ls_cos`, `ls_sin2`, `ls_cos2`), and chronological time-series splitting (`shuffle=False`), we benchmark Linear Regression (unregularized and with Ridge L2 / Lasso L1 regularization) against tree ensembles, KNN, SVR, XGBoost, and a PyTorch LSTM, exporting only the best generalized model to `mars_weather_model.pkl` alongside `cleaned_mars_weather.csv`.
 
 ## Dataset Features
 
@@ -42,3 +42,7 @@ The pressure record reveals Mars's global seasonal cycle: atmospheric pressure r
 - **Domain:** Planetary meteorology and Mars atmospheric science.
 
 This project pairs reproducible notebook-first cleaning and model selection in `EDA.ipynb` with an interactive dashboard in `app.py`.
+
+## Live App
+
+Explore the deployed interactive dashboard on Streamlit Community Cloud: https://nasamarsweatherrems-d8pg7ggmxtrdv5b7qhamgx.streamlit.app/
